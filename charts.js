@@ -1,5 +1,5 @@
-const chartColors = ['#176c61', '#ab542c', '#315d85', '#79518d', '#657020', '#9c405b',
-  '#397280', '#775937', '#3e704a', '#585893', '#8b5529', '#4d6c75'];
+const chartColors = ['#702161', '#ad4f0d', '#35636d', '#8a5e12', '#57558b', '#9a415d',
+  '#4e693a', '#88563d', '#4b5681', '#28736a', '#a64232', '#735479'];
 
 function wrapChartText(ctx, text, width) {
   const lines = [];
@@ -44,7 +44,7 @@ function drawChart(canvas, type, values, heading = []) {
   ctx.fillRect(0, 0, width, height);
   ctx.textBaseline = 'top';
 
-  function text(label, x, y, {font = '16px system-ui', color = '#222f2e', align = 'left'} = {}) {
+  function text(label, x, y, {font = '16px system-ui', color = '#2d2230', align = 'left'} = {}) {
     ctx.font = font;
     ctx.fillStyle = color;
     ctx.textAlign = align;
@@ -57,8 +57,10 @@ function drawChart(canvas, type, values, heading = []) {
     y += 27;
   }
   if (titleLines.length) {
-    text(heading[1], margin, y + 5, {color: '#54635f'});
-    text(heading[2], margin, y + 28, {color: '#54635f'});
+    text(heading[1], margin, y + 5, {color: '#665768'});
+    text(heading[2], margin, y + 28, {color: '#665768'});
+    ctx.fillStyle = '#f2b50f';
+    ctx.fillRect(margin, y + 57, 44, 3);
     y += 72;
   }
 
@@ -66,7 +68,7 @@ function drawChart(canvas, type, values, heading = []) {
   if (columns) {
     const baseline = y + 150;
     const slot = plotWidth / values.length;
-    ctx.fillStyle = '#a6b1a9';
+    ctx.fillStyle = '#95848b';
     ctx.fillRect(margin, baseline, plotWidth, 1);
     values.forEach(({share}, index) => {
       const x = margin + slot * (index + 0.5);
@@ -103,7 +105,7 @@ function drawChart(canvas, type, values, heading = []) {
     text(value, width - margin, y, {font: 'bold 16px system-ui', align: 'right'});
     y += lines.length * 20;
     if (horizontal) {
-      ctx.fillStyle = '#ebefe8';
+      ctx.fillStyle = '#e9e0dc';
       ctx.fillRect(margin, y + 2, plotWidth, 8);
       ctx.fillStyle = color;
       ctx.fillRect(margin, y + 2, share * plotWidth, 8);

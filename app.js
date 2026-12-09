@@ -82,7 +82,7 @@ function renderChart(question) {
   const controls = element('div', '', 'chart-controls');
   const type = element('select', '');
   type.setAttribute('aria-label', 'Tipo de gráfico: ' + question.title);
-  type.add(new Option('Barras horizontales', 'bars'));
+  type.add(new Option('Barras', 'bars'));
   type.add(new Option('Columnas', 'columns'));
   if (!question.multi) type.add(new Option('Anillo', 'donut'));
   type.value = chartTypes.get(question.title) ?? 'bars';

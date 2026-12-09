@@ -5,3 +5,5 @@ Dashboard interactivo de las 42 respuestas con consentimiento registradas en el 
 Los controles permiten elegir comuna, tema y visualización en recuentos o porcentajes. El archivo `data.js` contiene tabulaciones agregadas por comuna y para la región. Las bases, la interpretación de preguntas de selección múltiple y las transformaciones se describen en «Fuente y metodología».
 
 Cada gráfico permite cambiar entre barras horizontales y columnas. Las preguntas de selección única también ofrecen la vista de anillo. El botón «Descargar PNG» exporta la visualización activa con su título, comuna, unidad y base.
+
+La identidad visual toma como referencia a [CE Ayllu Solar](https://ce-ayllusolar.cl/). La imagen de cabecera es una ilustración generada de un valle del norte de Chile. La fuente Hanken Grotesk se incluye con su [licencia SIL Open Font License](assets/hanken-grotesk-OFL.txt).
