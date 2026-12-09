@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnóstico sociocultural y productivo · Arica y Parinacota</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script defer src="data.js?v=3"></script>
-<script defer src="charts.js?v=4"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="charts.js?v=5"></script>
+<script defer src="cross-data.js?v=5"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
 <header class="site-header">
@@ -28,7 +29,7 @@
 <main class="wrap">
 <form class="controls">
 <label>Comuna <select id="scope"></select></label>
-<label>Mostrar <select id="unit"><option value="count">Respuestas</option><option value="percent">Porcentaje</option></select></label>
+<label>Mostrar primero <select id="unit"><option value="count">Respuestas</option><option value="percent">Porcentaje</option></select></label>
 <button id="reset" type="button">Restablecer</button>
 </form>
 <section aria-label="Indicadores principales" id="metrics" class="metrics" aria-live="polite"></section>
@@ -37,31 +38,48 @@
 <h2 id="topic-heading"></h2>
 <div id="charts" class="charts" aria-live="polite"></div>
 </section>
+<section id="cross" aria-labelledby="cross-heading" hidden>
+<h2 id="cross-heading">Cruces de variables</h2>
+<p class="qualitative-intro">Compara cómo varía un indicador entre grupos de la encuesta regional.</p>
+<div class="chart cross-panel">
+  <div class="cross-controls">
+    <label>Agrupar por <select id="cross-segment"></select></label>
+    <label>Indicador <select id="cross-indicator"></select></label>
+  </div>
+  <div id="cross-result" aria-live="polite"></div>
+  <p class="note cross-method">Cada porcentaje se calcula sobre los formularios del grupo que respondieron ambas preguntas. Se ofrecen cruces con al menos cinco respuestas afirmativas y cinco restantes en cada grupo.</p>
+</div>
+</section>
 <section id="qualitative" aria-labelledby="qualitative-heading" hidden>
 <h2 id="qualitative-heading">Respuestas abiertas</h2>
 <p class="qualitative-intro">Síntesis regional de los comentarios del cuestionario.</p>
 <div class="charts">
 <article class="chart finding">
+<div class="question-context"><p>Pregunta del cuestionario</p><p>3.6 ¿Cómo ha afectado la escasez de agua a su actividad productiva?</p></div>
 <h3>El agua limita cuánto se puede producir</h3>
 <p class="note">16 respuestas sobre el impacto de la escasez hídrica</p>
 <p>Los comentarios describen menor volumen de cosecha, productos de menor calibre, estrés de las plantas y superficies que quedan sin cultivar. También aparecen respuestas locales como los turnos comunitarios de riego.</p>
 </article>
 <article class="chart finding">
+<div class="question-context"><p>Pregunta del cuestionario</p><p>2.1 ¿Qué productos o servicios genera actualmente?</p></div>
 <h3>Hay productos locales con potencial para agregar valor</h3>
 <p class="note">42 formularios con respuesta sobre productos o servicios</p>
 <p>Junto con las hortalizas, aparecen hierbas altoandinas, frutas, textiles de alpaca y servicios especializados. Ya se elaboran infusiones y alimentos deshidratados. El secado también se propone para conservar excedentes o aprovechar productos de menor calibre.</p>
 </article>
 <article class="chart finding">
+<div class="question-context"><p>Pregunta del cuestionario</p><p>2.3 De los temas mencionados ¿Cuál cree que afecta mayormente a su negocio y por qué?</p></div>
 <h3>Vender y ampliar la oferta depende de superar varias barreras</h3>
 <p class="note">37 formularios con respuesta sobre el principal obstáculo</p>
 <p>Los comentarios señalan la distancia a los mercados, el costo de llegar a clientes y los trámites sanitarios. También aparecen la falta de equipos, los insumos caros y el suministro eléctrico inestable como dificultades para diversificar o sostener la producción.</p>
 </article>
 <article class="chart finding">
+<div class="question-context"><p>Pregunta del cuestionario</p><p>6.2 ¿Por qué eligió esas tecnologías? Describa brevemente</p></div>
 <h3>El interés tecnológico está ligado a usos concretos</h3>
 <p class="note">39 respuestas sobre los motivos de elección</p>
 <p>El reúso de aguas grises y la aeroponía se vinculan con el ahorro de agua. El Wi-Fi solar se plantea para sostener la comunicación, las ventas y la coordinación de entregas. El deshidratado se asocia a conservar alimentos y generar productos con mayor valor.</p>
 </article>
 <article class="chart finding">
+<div class="question-context"><p>Preguntas del cuestionario</p><p>6.3 De las 3 que seleccionó, ¿Cuál considera más urgente o prioritaria para su PYME, cooperativa u organización productiva?</p><p>6.4 En el futuro, existe otra tecnología de interés que le gustaría probar para mejorar la productividad de su PYME, cooperativa u organización productiva?</p></div>
 <h3>Las prioridades tecnológicas son diversas</h3>
 <p class="note">40 formularios con respuesta sobre la prioridad y 39 sobre intereses futuros</p>
 <p>Entre las prioridades aparecen la agrivoltaica, la aeroponía, el reúso de agua, el Wi-Fi solar y el deshidratado. A futuro también se mencionan el riego por goteo automatizado, los sistemas fotovoltaicos con baterías y la hidroponía.</p>

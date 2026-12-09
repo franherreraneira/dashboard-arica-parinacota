@@ -6,7 +6,11 @@ const topics = document.querySelector('#topics');
 const topicHeading = document.querySelector('#topic-heading');
 const percent = new Intl.NumberFormat('es-CL', {style: 'percent', maximumFractionDigits: 1});
 const qualitativeTab = 'Respuestas abiertas';
-const names = [...Object.keys(survey.Regional.topics), qualitativeTab];
+const crossTab = 'Cruces de variables';
+const names = [...Object.keys(survey.Regional.topics), qualitativeTab, crossTab];
+const crossSegment = document.querySelector('#cross-segment');
+const crossIndicator = document.querySelector('#cross-indicator');
+const crossResult = document.querySelector('#cross-result');
 const chartTypes = new Map();
 let activeTopic = names[0];
 
@@ -33,14 +37,17 @@ for (const name of names) {
 
 function render() {
   const isQualitative = activeTopic === qualitativeTab;
+  const isCross = activeTopic === crossTab;
+  const isQuantitative = !isQualitative && !isCross;
   document.querySelector('#qualitative').hidden = !isQualitative;
-  document.querySelector('#quantitative').hidden = isQualitative;
-  document.querySelector('.controls').hidden = isQualitative;
-  metrics.hidden = isQualitative;
+  document.querySelector('#cross').hidden = !isCross;
+  document.querySelector('#quantitative').hidden = !isQuantitative;
+  document.querySelector('.controls').hidden = !isQuantitative;
+  metrics.hidden = !isQuantitative;
   for (const button of topics.children) {
     button.setAttribute('aria-pressed', String(button.textContent === activeTopic));
   }
-  if (isQualitative) return;
+  if (!isQuantitative) return;
   const {total, topics: questions, summary} = survey[scope.value];
   const mainMetrics = [
     ['Formularios', total, 'En el territorio seleccionado'],
@@ -95,15 +102,16 @@ function renderChart(question) {
   header.append(controls);
   const canvas = element('canvas', '', 'chart-canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  const values = question.values.map(([label, count]) => ({
-    label,
-    share: count / question.base,
-    text: unit.value === 'percent' ? percent.format(count / question.base) : String(count),
-  }));
+  const values = question.values.map(([label, count]) => {
+    const share = count / question.base;
+    const ratio = percent.format(share);
+    const text = unit.value === 'percent' ? ratio + ' · ' + count : count + ' · ' + ratio;
+    return {label, share, text};
+  });
   const list = element('ul', '', 'screen-reader');
   for (const {label, text} of values) list.append(element('li', label + ': ' + text));
   const territory = scope.value === 'Regional' ? 'Todas las comunas' : scope.value;
-  const context = territory + ' · ' + (unit.value === 'percent' ? 'Porcentaje' : 'Respuestas');
+  const context = territory + ' · ' + (unit.value === 'percent' ? 'Porcentaje y recuento' : 'Recuento y porcentaje');
   const redraw = () => drawChart(canvas, type.value, values);
   type.addEventListener('change', () => {
     chartTypes.set(question.title, type.value);
@@ -135,6 +143,40 @@ function renderChart(question) {
   redraw();
   return card;
 }
+
+function renderCross() {
+  const indicator = crossData.indicators.find(({id}) => id === crossIndicator.value);
+  const rows = crossData.tables[crossSegment.value][indicator.id];
+  const heading = element('h3', indicator.label);
+  const list = element('ul', '', 'cross-groups');
+  for (const {label, base, count} of rows) {
+    const row = element('li', '', 'cross-group');
+    const share = count / base;
+    const track = element('div', '', 'cross-track');
+    const fill = element('div', '', 'cross-fill');
+    track.setAttribute('aria-hidden', 'true');
+    fill.style.width = (share * 100) + '%';
+    track.append(fill);
+    row.append(element('strong', label), element('span', percent.format(share) + ' · ' + count + ' de ' + base, 'cross-value'), track);
+    list.append(row);
+  }
+  crossResult.replaceChildren(heading, element('p', indicator.detail, 'note'), list);
+}
+
+function updateCrossIndicators() {
+  const previous = crossIndicator.value;
+  const available = crossData.tables[crossSegment.value];
+  crossIndicator.replaceChildren(...crossData.indicators
+    .filter(({id}) => Object.hasOwn(available, id))
+    .map(({id, label}) => new Option(label, id)));
+  if (Object.hasOwn(available, previous)) crossIndicator.value = previous;
+  renderCross();
+}
+
+for (const {id, label} of crossData.segments) crossSegment.add(new Option(label, id));
+crossSegment.addEventListener('change', updateCrossIndicators);
+crossIndicator.addEventListener('change', renderCross);
+updateCrossIndicators();
 
 scope.addEventListener('change', render);
 unit.addEventListener('change', render);

@@ -25,12 +25,17 @@ function drawChart(canvas, type, values, heading = []) {
   const horizontal = type === 'bars';
   const columns = type === 'columns';
   const palette = index => chartColors[index % chartColors.length];
+  const labelX = margin + (horizontal ? 0 : columns ? 48 : 23);
+  const valueFont = 'bold 16px system-ui';
 
   const title = heading.length ? heading[0] : '';
   ctx.font = 'bold 22px system-ui';
   const titleLines = title ? wrapChartText(ctx, title, width - margin * 2) : [];
+  ctx.font = valueFont;
+  const valueWidth = Math.max(0, ...values.map(({text}) => ctx.measureText(text).width));
+  const labelWidth = width - margin - labelX - valueWidth - 16;
   ctx.font = '16px system-ui';
-  const rows = values.map(item => wrapChartText(ctx, item.label, width - 150));
+  const rows = values.map(item => wrapChartText(ctx, item.label, labelWidth));
   const headerHeight = titleLines.length ? titleLines.length * 27 + 72 : 0;
   const plotHeight = horizontal ? 0 : 194;
   const rowHeight = rows.reduce((total, lines) =>
@@ -100,9 +105,8 @@ function drawChart(canvas, type, values, heading = []) {
       ctx.fillRect(margin, y + 4, 13, 13);
       if (columns) text(String(index + 1) + '.', margin + 21, y);
     }
-    const labelX = margin + (horizontal ? 0 : columns ? 48 : 23);
     lines.forEach((line, i) => text(line, labelX, y + i * 20));
-    text(value, width - margin, y, {font: 'bold 16px system-ui', align: 'right'});
+    text(value, width - margin, y, {font: valueFont, color: chartColors[0], align: 'right'});
     y += lines.length * 20;
     if (horizontal) {
       ctx.fillStyle = '#e9e0dc';
