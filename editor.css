@@ -203,3 +203,73 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "evidence";
 }
+
+.drag-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.drag-grip {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-color: #caa7bd;
+  background: #f6eaf2;
+  color: var(--accent-deep);
+  font: 700 1.3rem/1 system-ui, sans-serif;
+  cursor: grab;
+  user-select: none;
+}
+
+.drag-grip span { pointer-events: none; }
+
+.drag-grip:hover,
+.drag-grip:focus-visible {
+  border-color: var(--accent);
+  background: #efdae8;
+}
+
+.drag-grip:active,
+.drag-source .drag-grip {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--white);
+  cursor: grabbing;
+}
+
+.drag-source {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+.drag-before,
+.drag-after {
+  position: relative;
+}
+
+.drag-before::after,
+.drag-after::after {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 5px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--white);
+  pointer-events: none;
+  content: "";
+}
+
+.drag-before::after { inset-block-start: -6px; }
+.drag-after::after { inset-block-end: -6px; }
+
+.drag-swap {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

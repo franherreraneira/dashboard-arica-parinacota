@@ -9,6 +9,7 @@ const topicDetails = document.querySelector('#topic-details');
 const overviewCharts = document.querySelector('#overview-charts');
 const overviewSummary = document.querySelector('#overview-summary');
 const overviewContainer = document.querySelector('#overview-layout');
+const openGrid = document.querySelector('#qualitative .charts');
 const editorToggle = document.querySelector('#editor-toggle');
 const editorActions = document.querySelector('#editor-actions');
 const editorStatus = document.querySelector('#editor-status');
@@ -26,6 +27,8 @@ const crossResult = document.querySelector('#cross-result');
 const chartTypes = new Map();
 let activeTopic = names[0];
 let editing = false;
+let draggedCard = null;
+let dropCue = null;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -39,11 +42,12 @@ const openFindings = Array.from(document.querySelectorAll('.finding[data-analysi
   const body = card.lastElementChild;
   const titleMount = element('div', '');
   const bodyMount = element('div', '', 'open-analysis-body');
-  title.before(titleMount);
+  const toolsMount = element('div', '');
+  title.before(toolsMount, titleMount);
   body.before(bodyMount);
   titleMount.append(title);
   bodyMount.append(body);
-  return {id: card.dataset.analysisId, title: title.textContent, body: body.textContent, titleMount, bodyMount};
+  return {card, id: card.dataset.analysisId, title: title.textContent, body: body.textContent, titleMount, bodyMount, toolsMount};
 });
 
 function editableField(key, fallback, label, tag = 'p') {
@@ -90,38 +94,130 @@ function orderedFigures(section, defaults) {
   return [...new Set([...valid, ...defaults])];
 }
 
-function figureControls(section, order, index) {
-  const settings = element('div', '', 'figure-edit');
-  const title = order[index];
+function applyOrder(section, order, id, label) {
+  editorState.setLayout(section + '/order', order);
+  render();
+  editorStatus.textContent = label + ' quedó en la posición ' + (order.indexOf(id) + 1) + ' de ' + order.length + '.';
+}
+
+function moveControls(section, order, index, label, className) {
+  const settings = element('div', '', className);
+  const id = order[index];
   for (const [step, caption] of [[-1, 'Subir'], [1, 'Bajar']]) {
     const nextIndex = index + step;
     const button = element('button', caption);
     button.type = 'button';
     button.disabled = nextIndex < 0 || nextIndex >= order.length;
-    button.dataset.figureMove = JSON.stringify([title, step]);
-    button.setAttribute('aria-label', caption + ' — ' + title);
+    button.dataset.figureMove = JSON.stringify([section, id, step]);
+    button.setAttribute('aria-label', caption + ' — ' + label);
     button.addEventListener('click', () => {
       const nextOrder = order.slice();
       [nextOrder[index], nextOrder[nextIndex]] = [nextOrder[nextIndex], nextOrder[index]];
-      editorState.setLayout(section + '/order', nextOrder);
-      render();
+      applyOrder(section, nextOrder, id, label);
       const controls = Array.from(document.querySelectorAll('[data-figure-move]'));
       const target = controls.find(node => node.dataset.figureMove === button.dataset.figureMove && !node.disabled)
-        ?? controls.find(node => node.dataset.figureMove === JSON.stringify([title, -step]));
+        ?? controls.find(node => node.dataset.figureMove === JSON.stringify([section, id, -step]));
       target?.focus();
-      editorStatus.textContent = title + ' quedó en la posición ' + (nextIndex + 1) + ' de ' + order.length + '.';
     });
     settings.append(button);
   }
   return settings;
 }
 
+function clearDropCue() {
+  if (!dropCue) return;
+  dropCue.card.classList.remove('drag-' + dropCue.action);
+  dropCue = null;
+}
+
+function endCardDrag() {
+  clearDropCue();
+  draggedCard?.card.classList.remove('drag-source');
+  draggedCard = null;
+}
+
+function addCardGrip(card, tools, {section, order, id, label, side = 'figure', swap}) {
+  const grip = element('button', '', 'drag-grip');
+  grip.type = 'button';
+  grip.tabIndex = -1;
+  grip.draggable = true;
+  grip.setAttribute('aria-label', (side === 'analysis' ? 'Arrastrar análisis — ' : 'Arrastrar — ') + label);
+  grip.title = 'Arrastrar casilla';
+  const icon = element('span', '⠿');
+  icon.setAttribute('aria-hidden', 'true');
+  grip.append(icon);
+  tools.prepend(grip);
+
+  grip.addEventListener('dragstart', event => {
+    endCardDrag();
+    draggedCard = {card, section, id, label, side};
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', label);
+    event.dataTransfer.setDragImage(card, 22, 22);
+    card.classList.add('drag-source');
+  });
+  grip.addEventListener('dragend', endCardDrag);
+
+  function dropAction(event) {
+    if (!draggedCard || draggedCard.section !== section || draggedCard.card === card) return null;
+    if (draggedCard.id === id) return swap && draggedCard.side !== side ? 'swap' : null;
+    const rect = card.getBoundingClientRect();
+    return event.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+  }
+
+  card.ondragover = event => {
+    const action = dropAction(event);
+    if (!action) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'move';
+    if (dropCue?.card === card && dropCue.action === action) return;
+    clearDropCue();
+    card.classList.add('drag-' + action);
+    dropCue = {card, action};
+  };
+  card.ondragleave = event => {
+    if (dropCue?.card === card && !card.contains(event.relatedTarget)) clearDropCue();
+  };
+  card.ondrop = event => {
+    const action = dropAction(event);
+    if (!action) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const source = draggedCard;
+    endCardDrag();
+    if (action === 'swap') {
+      swap();
+      return;
+    }
+    const nextOrder = order.filter(item => item !== source.id);
+    const targetIndex = nextOrder.indexOf(id) + Number(action === 'after');
+    nextOrder.splice(targetIndex, 0, source.id);
+    if (nextOrder.some((item, index) => item !== order[index])) {
+      applyOrder(section, nextOrder, source.id, source.label);
+    }
+  };
+}
+
 function renderOpenFindings() {
-  for (const finding of openFindings) {
-    const key = 'open/' + finding.id;
+  const section = 'open/findings';
+  const byId = new Map(openFindings.map(finding => [finding.id, finding]));
+  const order = orderedFigures(section, [...byId.keys()]);
+  const cards = order.map((id, index) => {
+    const finding = byId.get(id);
+    const key = 'open/' + id;
     finding.titleMount.replaceChildren(editableField(key + '/title', finding.title, 'Título del hallazgo', 'h3'));
     finding.bodyMount.replaceChildren(editableField(key + '/text', finding.body, 'Análisis de la respuesta abierta'));
-  }
+    finding.toolsMount.replaceChildren();
+    if (editing) {
+      const label = editorState.getText(key + '/title', finding.title).trim() || finding.title;
+      const tools = moveControls(section, order, index, label, 'drag-toolbar');
+      addCardGrip(finding.card, tools, {section, order, id, label});
+      finding.toolsMount.append(tools);
+    }
+    return finding.card;
+  });
+  openGrid.replaceChildren(...cards);
 }
 
 for (const name of Object.keys(survey)) {
@@ -189,12 +285,26 @@ function renderOverview() {
   const byTitle = new Map(Object.values(questions).flat().map(question => [question.title, question]));
   const defaultTypes = new Map(overviewLayout.map(({title, type}) => [title, type]));
   const order = orderedFigures(section, [...defaultTypes.keys()]);
-  overviewCharts.replaceChildren(...order.map((title, index) =>
-    renderChart(byTitle.get(title), defaultTypes.get(title), section, order, index)));
+  overviewCharts.replaceChildren(...order.map((title, index) => {
+    const chart = renderChart(byTitle.get(title), defaultTypes.get(title), section, order, index);
+    if (editing) addCardGrip(chart, chart.querySelector('.figure-edit'), {section, order, id: title, label: title});
+    return chart;
+  }));
   const read = overviewInterpretation[scope.value];
-  const readings = [...read, {title: '', text: ''}].map((defaults, index) =>
-    readingBlock(section + '/' + scope.value + '/' + index, defaults, 'overview-reading',
-      index < read.length ? 'Resumen ' + (index + 1) : 'Comentario adicional'));
+  const blocks = [...read, {title: '', text: ''}];
+  const readingSection = section + '/' + scope.value + '/readings';
+  const readingOrder = orderedFigures(readingSection, blocks.map((_, index) => String(index)));
+  const readings = readingOrder.map((id, index) => {
+    const slot = Number(id);
+    const label = slot < read.length ? 'Resumen ' + (slot + 1) : 'Comentario adicional';
+    const reading = readingBlock(section + '/' + scope.value + '/' + id, blocks[slot], 'overview-reading', label);
+    if (editing) {
+      const tools = moveControls(readingSection, readingOrder, index, label, 'drag-toolbar');
+      addCardGrip(reading, tools, {section: readingSection, order: readingOrder, id, label});
+      reading.prepend(tools);
+    }
+    return reading;
+  });
   const orientation = editing ? [selectSetting(position, 'Ubicación de las figuras de portada',
     [['left', 'Figuras a la izquierda'], ['right', 'Figuras a la derecha']], 'left', placeFigures)] : [];
   overviewSummary.replaceChildren(...orientation, ...readings.filter(Boolean));
@@ -235,7 +345,20 @@ function renderTopic() {
           arrange();
           field.querySelector('select').focus();
         });
-      figure.querySelector('.figure-edit').append(field);
+      const swap = () => {
+        const side = editorState.getLayout(position, initialPosition) === 'left' ? 'right' : 'left';
+        editorState.setLayout(position, side);
+        field.querySelector('select').value = side;
+        arrange();
+        editorStatus.textContent = title + (side === 'left' ? ' quedó a la izquierda.' : ' quedó a la derecha.');
+      };
+      const figureTools = figure.querySelector('.figure-edit');
+      figureTools.append(field);
+      const readingTools = element('div', '', 'drag-toolbar');
+      reading.prepend(readingTools);
+      const drag = {section, order, id: title, label: title, swap};
+      addCardGrip(figure, figureTools, drag);
+      addCardGrip(reading, readingTools, {...drag, side: 'analysis'});
     }
     arrange();
     return pair;
@@ -267,7 +390,7 @@ function renderChart(question, initialType, section, order, index) {
   title.append(element('h3', question.title), element('p', note, 'note'));
   header.append(title);
   card.append(header);
-  if (editing) card.append(figureControls(section, order, index));
+  if (editing) card.append(moveControls(section, order, index, question.title, 'figure-edit'));
   if (!question.base) {
     card.append(element('p', 'Sin respuestas para esta comuna.'));
     return card;
@@ -407,7 +530,7 @@ function saveEdition() {
 editorToggle.addEventListener('click', () => {
   editing = true;
   chartTypes.clear();
-  editorStatus.textContent = 'Edita los textos y usa Subir o Bajar para ordenar las figuras.';
+  editorStatus.textContent = 'Arrastra una casilla desde sus puntos para moverla. Para intercambiar los lados de una figura y su texto, arrastra una sobre el otro.';
   render();
   document.querySelector('#editor-save').focus();
 });
