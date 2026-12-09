@@ -1,0 +1,32 @@
+:root{color-scheme:light;--ink:#222f2e;--muted:#54635f;--line:#deded4;--accent:#176c61;--paper:#f7f6ef;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0}
+.wrap{width:min(1160px,calc(100% - 36px));margin-inline:auto}
+header{background:#123c37;color:#fff9ed;padding:48px 0 44px;border-bottom:5px solid #cb9265}
+header p{margin:0;color:#e1e9e3}
+header .region{color:#f2c4a0;font-weight:650}
+h1{font-family:Georgia,serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:500;line-height:1.05;max-width:850px;margin:12px 0 15px}
+main{padding:24px 0 52px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:24px}
+label{display:grid;gap:5px;font-size:.86rem;font-weight:650}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #a6b1a9;border-radius:8px;padding:9px 13px}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:3px solid #ab542c;outline-offset:3px}
+.metrics,.charts{display:grid;gap:14px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:28px}
+.metric,.chart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px}
+.metric h2,.chart h3{font-size:1rem;margin:0 0 8px}
+.metric strong{display:block;font-size:2.15rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.metric p,.note{color:var(--muted);font-size:.83rem;margin:4px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:14px}
+nav button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.bars{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:11px}
+.caption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.88rem;overflow-wrap:anywhere}
+.caption strong{flex-shrink:0;font-variant-numeric:tabular-nums}
+.track{height:8px;background:#ebefe8;border-radius:5px;margin-top:4px;overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:inherit}
+details{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);max-width:72ch}
+summary{font-weight:650;color:var(--ink)}
+@media(max-width:840px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{padding:32px 0}.charts{grid-template-columns:1fr}.metric,.chart{padding:13px}.metric strong{font-size:1.75rem}}

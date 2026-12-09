@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico sociocultural y productivo · Arica y Parinacota</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<p class="region">Arica y Parinacota</p>
+<h1>Diagnóstico sociocultural y productivo</h1>
+<p>Resultados del cuestionario · 9 de diciembre de 2026</p>
+</div></header>
+<main class="wrap">
+<form class="controls">
+<label>Comuna <select id="scope"></select></label>
+<label>Mostrar <select id="unit"><option value="count">Respuestas</option><option value="percent">Porcentaje</option></select></label>
+<button id="reset" type="button">Restablecer</button>
+</form>
+<section aria-label="Indicadores principales" id="metrics" class="metrics" aria-live="polite"></section>
+<nav id="topics" aria-label="Temas del cuestionario"></nav>
+<section aria-labelledby="topic-heading">
+<h2 id="topic-heading"></h2>
+<div id="charts" class="charts" aria-live="polite"></div>
+</section>
+<details><summary>Fuente y metodología</summary>
+<p>Fuente: cuestionario diagnóstico sociocultural-productivo de Arica y Parinacota, archivo del 9 de diciembre de 2026. Cada respuesta corresponde a un formulario con consentimiento.</p>
+<p>Los porcentajes usan como base los formularios con respuesta válida a cada pregunta. En preguntas de selección múltiple, cada persona puede contar una vez por opción y los porcentajes pueden sumar más de 100 %. Se conservaron las selecciones registradas incluso cuando superaron el máximo indicado en el cuestionario.</p>
+<p>Las edades se agruparon en rangos, se unificaron variantes de etiquetas y las opciones personalizadas de preguntas múltiples se agruparon como «Otra opción». El panel contiene resultados agregados. Las comunas con menos de cinco formularios muestran solo el total. Los datos describen a quienes respondieron el cuestionario.</p>
+</details>
+</main>
+</body>
+</html>
