@@ -8,6 +8,13 @@ const topicStory = document.querySelector('#topic-story');
 const topicDetails = document.querySelector('#topic-details');
 const overviewCharts = document.querySelector('#overview-charts');
 const overviewSummary = document.querySelector('#overview-summary');
+const overviewContainer = document.querySelector('#overview-layout');
+const editorToggle = document.querySelector('#editor-toggle');
+const editorActions = document.querySelector('#editor-actions');
+const editorStatus = document.querySelector('#editor-status');
+const publishDialog = document.querySelector('#publish-dialog');
+const editionOutput = document.querySelector('#edition-output');
+const publishStatus = document.querySelector('#publish-status');
 const percent = new Intl.NumberFormat('es-CL', {style: 'percent', maximumFractionDigits: 1});
 const overviewTab = 'Resumen general';
 const qualitativeTab = 'Respuestas abiertas';
@@ -18,12 +25,103 @@ const crossIndicator = document.querySelector('#cross-indicator');
 const crossResult = document.querySelector('#cross-result');
 const chartTypes = new Map();
 let activeTopic = names[0];
+let editing = false;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
   node.textContent = value;
   if (className) node.className = className;
   return node;
+}
+
+const openFindings = Array.from(document.querySelectorAll('.finding[data-analysis-id]'), card => {
+  const title = card.querySelector('h3');
+  const body = card.lastElementChild;
+  const titleMount = element('div', '');
+  const bodyMount = element('div', '', 'open-analysis-body');
+  title.before(titleMount);
+  body.before(bodyMount);
+  titleMount.append(title);
+  bodyMount.append(body);
+  return {id: card.dataset.analysisId, title: title.textContent, body: body.textContent, titleMount, bodyMount};
+});
+
+function editableField(key, fallback, label, tag = 'p') {
+  const value = editorState.getText(key, fallback);
+  if (!editing) return element(tag, value, 'editable-text');
+  const field = element('label', label, 'editable-field');
+  const input = document.createElement(tag === 'h3' ? 'input' : 'textarea');
+  input.maxLength = tag === 'h3' ? 180 : 5000;
+  if (tag !== 'h3') input.rows = 5;
+  input.value = value;
+  input.addEventListener('input', () => editorState.setText(key, input.value));
+  field.append(input);
+  return field;
+}
+
+function readingBlock(key, defaults, className, label) {
+  const title = editorState.getText(key + '/title', defaults.title);
+  const text = editorState.getText(key + '/text', defaults.text);
+  if (!editing && !title.trim() && !text.trim()) return null;
+  const block = element('article', '', className);
+  if (editing || title.trim()) block.append(editableField(key + '/title', defaults.title, 'Título — ' + label, 'h3'));
+  if (editing || text.trim()) block.append(editableField(key + '/text', defaults.text, 'Análisis — ' + label));
+  return block;
+}
+
+function selectSetting(key, label, options, fallback, onChange) {
+  const field = element('label', label, 'editable-field');
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', label);
+  for (const [value, text] of options) select.add(new Option(text, value));
+  const selected = editorState.getLayout(key, fallback);
+  select.value = options.some(([option]) => option === selected) ? selected : fallback;
+  select.addEventListener('change', () => {
+    editorState.setLayout(key, select.value);
+    onChange();
+  });
+  field.append(select);
+  return field;
+}
+
+function orderedFigures(section, defaults) {
+  const saved = editorState.getLayout(section + '/order', defaults);
+  const valid = Array.isArray(saved) ? saved.filter(title => defaults.includes(title)) : [];
+  return [...new Set([...valid, ...defaults])];
+}
+
+function figureControls(section, order, index) {
+  const settings = element('div', '', 'figure-edit');
+  const title = order[index];
+  for (const [step, caption] of [[-1, 'Subir'], [1, 'Bajar']]) {
+    const nextIndex = index + step;
+    const button = element('button', caption);
+    button.type = 'button';
+    button.disabled = nextIndex < 0 || nextIndex >= order.length;
+    button.dataset.figureMove = JSON.stringify([title, step]);
+    button.setAttribute('aria-label', caption + ' — ' + title);
+    button.addEventListener('click', () => {
+      const nextOrder = order.slice();
+      [nextOrder[index], nextOrder[nextIndex]] = [nextOrder[nextIndex], nextOrder[index]];
+      editorState.setLayout(section + '/order', nextOrder);
+      render();
+      const controls = Array.from(document.querySelectorAll('[data-figure-move]'));
+      const target = controls.find(node => node.dataset.figureMove === button.dataset.figureMove && !node.disabled)
+        ?? controls.find(node => node.dataset.figureMove === JSON.stringify([title, -step]));
+      target?.focus();
+      editorStatus.textContent = title + ' quedó en la posición ' + (nextIndex + 1) + ' de ' + order.length + '.';
+    });
+    settings.append(button);
+  }
+  return settings;
+}
+
+function renderOpenFindings() {
+  for (const finding of openFindings) {
+    const key = 'open/' + finding.id;
+    finding.titleMount.replaceChildren(editableField(key + '/title', finding.title, 'Título del hallazgo', 'h3'));
+    finding.bodyMount.replaceChildren(editableField(key + '/text', finding.body, 'Análisis de la respuesta abierta'));
+  }
 }
 
 for (const name of Object.keys(survey)) {
@@ -53,8 +151,12 @@ function render() {
   for (const button of topics.children) {
     button.setAttribute('aria-pressed', String(button.textContent === activeTopic));
   }
+  editorToggle.hidden = editing;
+  editorActions.hidden = !editing;
   if (isOverview) renderOverview();
   if (isQuantitative) renderTopic();
+  if (isQualitative) renderOpenFindings();
+  if (isCross) renderCross();
 }
 
 function renderOverview() {
@@ -74,17 +176,29 @@ function renderOverview() {
   }));
   if (!questions) {
     overviewCharts.replaceChildren();
+    overviewSummary.hidden = false;
     overviewSummary.replaceChildren(element('h3', 'Alcance de las respuestas'),
       element('p', 'El desglose se muestra a partir de cinco formularios por comuna.'));
     return;
   }
+  const section = 'overview';
+  const position = section + '/position';
+  const placeFigures = () => overviewContainer.classList.toggle('evidence-right',
+    editorState.getLayout(position, 'left') === 'right');
+  placeFigures();
   const byTitle = new Map(Object.values(questions).flat().map(question => [question.title, question]));
-  overviewCharts.replaceChildren(...overviewLayout.map(({title, type}) => renderChart(byTitle.get(title), type)));
-  overviewSummary.replaceChildren(...overviewInterpretation[scope.value].map(({title, text}) => {
-    const section = element('section', '', 'overview-reading');
-    section.append(element('h3', title), element('p', text));
-    return section;
-  }));
+  const defaultTypes = new Map(overviewLayout.map(({title, type}) => [title, type]));
+  const order = orderedFigures(section, [...defaultTypes.keys()]);
+  overviewCharts.replaceChildren(...order.map((title, index) =>
+    renderChart(byTitle.get(title), defaultTypes.get(title), section, order, index)));
+  const read = overviewInterpretation[scope.value];
+  const readings = [...read, {title: '', text: ''}].map((defaults, index) =>
+    readingBlock(section + '/' + scope.value + '/' + index, defaults, 'overview-reading',
+      index < read.length ? 'Resumen ' + (index + 1) : 'Comentario adicional'));
+  const orientation = editing ? [selectSetting(position, 'Ubicación de las figuras de portada',
+    [['left', 'Figuras a la izquierda'], ['right', 'Figuras a la derecha']], 'left', placeFigures)] : [];
+  overviewSummary.replaceChildren(...orientation, ...readings.filter(Boolean));
+  overviewSummary.hidden = !overviewSummary.childElementCount;
 }
 
 function renderTopic() {
@@ -96,23 +210,44 @@ function renderTopic() {
     charts.replaceChildren();
     return;
   }
+  const section = 'topic/' + activeTopic;
   const byTitle = new Map(questions.map(question => [question.title, question]));
   const findings = topicInterpretation[scope.value][activeTopic];
-  const pairs = topicLayouts[activeTopic].map(({title, type, finding}, index) => {
+  const layouts = new Map(topicLayouts[activeTopic].map(layout => [layout.title, layout]));
+  const order = orderedFigures(section, [...layouts.keys(), ...questions
+    .filter(question => !layouts.has(question.title)).map(question => question.title)]);
+  const figures = order.map((title, index) => {
+    const layout = layouts.get(title);
+    const figure = renderChart(byTitle.get(title), layout?.type ?? 'bars', section, order, index);
+    const defaults = layout ? findings[layout.finding] : {title: '', text: ''};
+    const reading = readingBlock(section + '/' + scope.value + '/' + title, defaults, 'interpretation-card', title);
+    if (!reading) return figure;
     const pair = element('div', '', 'topic-pair');
-    const reading = element('article', '', 'interpretation-card');
-    reading.append(element('h3', findings[finding].title), element('p', findings[finding].text));
-    const chart = renderChart(byTitle.get(title), type);
-    pair.append(...(index === 0 ? [reading, chart] : [chart, reading]));
+    const position = section + '/position/' + title;
+    const initialPosition = index % 2 === 0 ? 'right' : 'left';
+    const arrange = () => {
+      const figureFirst = editorState.getLayout(position, initialPosition) === 'left';
+      pair.replaceChildren(...(figureFirst ? [figure, reading] : [reading, figure]));
+    };
+    if (editing) {
+      const field = selectSetting(position, 'Ubicación — ' + title,
+        [['left', 'Figura a la izquierda'], ['right', 'Figura a la derecha']], initialPosition, () => {
+          arrange();
+          field.querySelector('select').focus();
+        });
+      figure.querySelector('.figure-edit').append(field);
+    }
+    arrange();
     return pair;
   });
+  const highlight = topicHighlights[scope.value][activeTopic];
+  const highlightKey = section + '/' + scope.value + '/highlight';
   const idea = element('aside', '', 'topic-highlight');
-  idea.append(element('h3', 'Idea destacada'), element('p', topicHighlights[scope.value][activeTopic]));
-  topicStory.replaceChildren(pairs[0], idea, pairs[1]);
-  const pairedTitles = new Set(topicLayouts[activeTopic].map(({title}) => title));
-  const remaining = questions.filter(question => !pairedTitles.has(question.title));
-  topicDetails.hidden = !remaining.length;
-  charts.replaceChildren(...remaining.map(question => renderChart(question)));
+  idea.append(element('h3', 'Idea destacada'), editableField(highlightKey, highlight, 'Texto destacado'));
+  idea.hidden = !editing && !editorState.getText(highlightKey, highlight).trim();
+  topicStory.replaceChildren(figures[0], idea, figures[1]);
+  charts.replaceChildren(...figures.slice(2));
+  topicDetails.hidden = figures.length <= 2;
 }
 
 function formatPercent(share) {
@@ -123,7 +258,7 @@ function metricValue(count, base) {
   return [formatPercent(count / base), count + ' de ' + base + ' formularios'];
 }
 
-function renderChart(question, initialType = 'bars') {
+function renderChart(question, initialType, section, order, index) {
   const card = element('article', '', 'chart');
   const note = 'Base: ' + question.base + ' de ' + survey[scope.value].total +
     ' formularios' + (question.multi ? ' · Selección múltiple' : '');
@@ -132,6 +267,7 @@ function renderChart(question, initialType = 'bars') {
   title.append(element('h3', question.title), element('p', note, 'note'));
   header.append(title);
   card.append(header);
+  if (editing) card.append(figureControls(section, order, index));
   if (!question.base) {
     card.append(element('p', 'Sin respuestas para esta comuna.'));
     return card;
@@ -145,7 +281,9 @@ function renderChart(question, initialType = 'bars') {
     type.add(new Option('Circular', 'pie'));
     type.add(new Option('Anillo', 'donut'));
   }
-  type.value = chartTypes.get(question.title) ?? initialType;
+  const typeKey = section + '/type/' + question.title;
+  const preferred = chartTypes.get(typeKey) ?? editorState.getLayout(typeKey, initialType);
+  type.value = Array.from(type.options).some(option => option.value === preferred) ? preferred : initialType;
   const download = element('button', 'Descargar PNG');
   download.type = 'button';
   download.setAttribute('aria-label', 'Descargar PNG: ' + question.title);
@@ -176,7 +314,8 @@ function renderChart(question, initialType = 'bars') {
   const context = territory + ' · ' + (unit.value === 'percent' ? 'Porcentaje y recuento' : 'Recuento y porcentaje');
   const redraw = () => drawChart(canvas, type.value, values);
   type.addEventListener('change', () => {
-    chartTypes.set(question.title, type.value);
+    if (editing) editorState.setLayout(typeKey, type.value);
+    else chartTypes.set(typeKey, type.value);
     redraw();
   });
   download.addEventListener('click', () => {
@@ -225,6 +364,9 @@ function renderCross() {
     list.append(row);
   }
   crossResult.replaceChildren(heading, element('p', indicator.detail, 'note'), list);
+  const key = 'cross/' + crossSegment.value + '/' + indicator.id;
+  const analysis = readingBlock(key, {title: '', text: ''}, 'interpretation-card', indicator.label);
+  if (analysis) crossResult.append(analysis);
 }
 
 function updateCrossIndicators() {
@@ -251,4 +393,73 @@ document.querySelector('#reset').addEventListener('click', () => {
   chartTypes.clear();
   render();
 });
+function saveEdition() {
+  try {
+    editorState.save();
+    editorStatus.textContent = 'Cambios guardados en este navegador.';
+    return true;
+  } catch {
+    editorStatus.textContent = 'El navegador no pudo guardar los cambios. Puedes copiarlos para publicarlos.';
+    return false;
+  }
+}
+
+editorToggle.addEventListener('click', () => {
+  editing = true;
+  chartTypes.clear();
+  editorStatus.textContent = 'Edita los textos y usa Subir o Bajar para ordenar las figuras.';
+  render();
+  document.querySelector('#editor-save').focus();
+});
+
+document.querySelector('#editor-save').addEventListener('click', () => {
+  if (!saveEdition()) return;
+  editing = false;
+  render();
+  editorToggle.focus();
+});
+
+document.querySelector('#editor-cancel').addEventListener('click', () => {
+  editorState.discard();
+  editing = false;
+  editorStatus.textContent = '';
+  render();
+  editorToggle.focus();
+});
+
+document.querySelector('#editor-publish').addEventListener('click', () => {
+  saveEdition();
+  let edition;
+  try {
+    edition = editorState.export();
+  } catch {
+    editorStatus.textContent = 'La edición supera el tamaño permitido. Reduce el texto antes de publicarla.';
+    return;
+  }
+  editionOutput.value = edition;
+  publishStatus.textContent = '';
+  publishDialog.showModal();
+});
+
+document.querySelector('#edition-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(editionOutput.value);
+    publishStatus.textContent = 'Edición copiada.';
+  } catch {
+    editionOutput.focus();
+    editionOutput.select();
+    publishStatus.textContent = 'Texto seleccionado para que lo copies.';
+  }
+});
+
+window.addEventListener('beforeunload', event => {
+  if (editorState.isDirty()) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+
 render();
+editorState.loadPublished().then(loaded => {
+  if (loaded && !editing) render();
+});

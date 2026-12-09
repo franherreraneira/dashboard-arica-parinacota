@@ -1,0 +1,205 @@
+.editor-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-block: 10px;
+  font-size: .88rem;
+}
+
+.editor-bar:has(#editor-actions:not([hidden])) {
+  padding: 10px 12px;
+  border: 1px solid #ebd596;
+  border-radius: 13px;
+  background: #fcf3dd;
+}
+
+.editor-tools,
+#editor-actions,
+.publish-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+#editor-toggle {
+  color: var(--accent-deep);
+  font-weight: 750;
+}
+
+#editor-toggle[aria-pressed="true"],
+#editor-toggle[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: #f6eaf2;
+}
+
+#editor-save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--white);
+  font-weight: 750;
+}
+
+#editor-save:not(:disabled):hover {
+  border-color: var(--accent-deep);
+  background: var(--accent-deep);
+}
+
+#editor-status {
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.editable-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  margin-block: 8px 12px;
+  color: var(--accent-deep);
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.editable-field input,
+.editable-field textarea,
+#edition-output {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #a896a3;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 1rem/1.45 "Hanken Grotesk", system-ui, sans-serif;
+}
+
+.editable-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.editable-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.figure-edit {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  margin-block: 10px 4px;
+  border: 1px solid #ebd596;
+  border-radius: 11px;
+  background: #fcf3dd;
+  font-size: .87rem;
+}
+
+.figure-edit label {
+  min-width: 0;
+}
+
+.figure-edit select {
+  max-width: 100%;
+}
+
+.editor-bar button:disabled,
+.figure-edit button:disabled,
+.figure-edit select:disabled,
+#publish-dialog button:disabled {
+  border-color: #d9cbd3;
+  background: #f2edef;
+  color: var(--muted);
+  cursor: default;
+}
+
+#publish-dialog {
+  width: min(560px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid #e0cfae;
+  border-top: 5px solid var(--solar);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 65px #2d223036;
+}
+
+#publish-dialog::backdrop {
+  background: #2d22308c;
+}
+
+#publish-dialog h2 {
+  margin: 0 0 10px;
+  color: var(--accent-deep);
+  line-height: 1.2;
+}
+
+#publish-dialog p {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+#edition-output {
+  min-height: 148px;
+  font: .85rem/1.45 ui-monospace, monospace;
+  resize: vertical;
+}
+
+.publish-actions {
+  margin-top: 13px;
+}
+
+.publish-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px;
+  color: var(--accent-deep);
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  #editor-status {
+    flex-basis: 100%;
+  }
+
+  .editor-bar button,
+  .figure-edit button,
+  .figure-edit select,
+  .publish-actions button,
+  .publish-actions a {
+    min-height: 44px;
+  }
+}
+
+.editor-bar:has(#editor-actions:not([hidden])) {
+  position: sticky;
+  z-index: 2;
+  top: 7px;
+}
+.overview-layout.evidence-right { grid-template-areas: "summary evidence"; }
+.overview-summary > .editable-field { margin: 0 0 16px; }
+#charts > .topic-pair { grid-column: 1 / -1; }
+.finding .open-analysis-body p { margin: 10px 0 0; line-height: 1.55; }
+.figure-edit .editable-field { margin: 0; }
+
+@media (max-width: 620px) {
+  .overview-layout.evidence-right { grid-template-areas: "summary" "evidence"; }
+}
+
+.overview-layout:has(#overview-summary[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "evidence";
+}
