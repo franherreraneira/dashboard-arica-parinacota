@@ -4,6 +4,8 @@ const metrics = document.querySelector('#metrics');
 const charts = document.querySelector('#charts');
 const topics = document.querySelector('#topics');
 const topicHeading = document.querySelector('#topic-heading');
+const interpretationSection = document.querySelector('#interpretation');
+const interpretationFindings = document.querySelector('#interpretation-findings');
 const percent = new Intl.NumberFormat('es-CL', {style: 'percent', maximumFractionDigits: 1});
 const qualitativeTab = 'Respuestas abiertas';
 const crossTab = 'Cruces de variables';
@@ -63,14 +65,25 @@ function render() {
     return card;
   }));
   topicHeading.textContent = activeTopic;
+  const findings = topicInterpretation[scope.value]?.[activeTopic] ?? [];
+  interpretationSection.hidden = !findings.length;
+  interpretationFindings.replaceChildren(...findings.map(({title, text}) => {
+    const card = element('article', '', 'interpretation-card');
+    card.append(element('h4', title), element('p', text));
+    return card;
+  }));
   charts.replaceChildren(...(questions
     ? questions[activeTopic].map(renderChart)
     : [element('p', 'El desglose se muestra a partir de cinco formularios por comuna.')]));
 
 }
 
+function formatPercent(share) {
+  return percent.format(share).replace(/\s*%$/, '\u00a0%');
+}
+
 function metricValue(count, base) {
-  return [percent.format(count / base), count + ' de ' + base + ' formularios'];
+  return [formatPercent(count / base), count + ' de ' + base + ' formularios'];
 }
 
 function renderChart(question) {
@@ -104,12 +117,20 @@ function renderChart(question) {
   canvas.setAttribute('aria-hidden', 'true');
   const values = question.values.map(([label, count]) => {
     const share = count / question.base;
-    const ratio = percent.format(share);
-    const text = unit.value === 'percent' ? ratio + ' · ' + count : count + ' · ' + ratio;
-    return {label, share, text};
+    const ratio = formatPercent(share);
+    const responses = count === 1 ? '1 respuesta' : count + ' respuestas';
+    const percentageFirst = unit.value === 'percent';
+    return {
+      label,
+      share,
+      primary: percentageFirst ? ratio : responses,
+      secondary: percentageFirst ? responses : ratio,
+    };
   });
   const list = element('ul', '', 'screen-reader');
-  for (const {label, text} of values) list.append(element('li', label + ': ' + text));
+  for (const {label, primary, secondary} of values) {
+    list.append(element('li', label + ': ' + primary + ', ' + secondary));
+  }
   const territory = scope.value === 'Regional' ? 'Todas las comunas' : scope.value;
   const context = territory + ' · ' + (unit.value === 'percent' ? 'Porcentaje y recuento' : 'Recuento y porcentaje');
   const redraw = () => drawChart(canvas, type.value, values);
@@ -157,7 +178,9 @@ function renderCross() {
     track.setAttribute('aria-hidden', 'true');
     fill.style.width = (share * 100) + '%';
     track.append(fill);
-    row.append(element('strong', label), element('span', percent.format(share) + ' · ' + count + ' de ' + base, 'cross-value'), track);
+    const value = element('div', '', 'cross-value');
+    value.append(element('strong', formatPercent(share)), element('span', count + ' de ' + base + ' respuestas'));
+    row.append(element('strong', label), value, track);
     list.append(row);
   }
   crossResult.replaceChildren(heading, element('p', indicator.detail, 'note'), list);

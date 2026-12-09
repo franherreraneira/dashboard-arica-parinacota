@@ -9,3 +9,5 @@ Cada gráfico permite cambiar entre barras horizontales y columnas. Las pregunta
 La identidad visual toma como referencia a [CE Ayllu Solar](https://ce-ayllusolar.cl/). La imagen de cabecera es una ilustración generada de un valle del norte de Chile. La fuente Hanken Grotesk se incluye con su [licencia SIL Open Font License](assets/hanken-grotesk-OFL.txt).
 
 «Cruces de variables» compara indicadores por grupos a escala regional. La publicación contiene tabulaciones agregadas de combinaciones seleccionadas con bases suficientes. «Respuestas abiertas» muestra los enunciados del cuestionario junto a la síntesis de cada tema.
+
+Cada tema cuantitativo incluye dos interpretaciones de la región o de Arica, según el filtro. Los gráficos separan el recuento y el porcentaje en dos líneas, con el orden indicado en «Mostrar primero».

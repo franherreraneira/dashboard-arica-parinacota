@@ -26,20 +26,26 @@ function drawChart(canvas, type, values, heading = []) {
   const columns = type === 'columns';
   const palette = index => chartColors[index % chartColors.length];
   const labelX = margin + (horizontal ? 0 : columns ? 48 : 23);
-  const valueFont = 'bold 16px system-ui';
+  const valueFont = 'bold 17px system-ui';
+  const detailFont = '15px system-ui';
 
   const title = heading.length ? heading[0] : '';
   ctx.font = 'bold 22px system-ui';
   const titleLines = title ? wrapChartText(ctx, title, width - margin * 2) : [];
   ctx.font = valueFont;
-  const valueWidth = Math.max(0, ...values.map(({text}) => ctx.measureText(text).width));
-  const labelWidth = width - margin - labelX - valueWidth - 16;
+  const primaryWidth = Math.max(0, ...values.map(({primary}) => ctx.measureText(primary).width));
+  ctx.font = detailFont;
+  const secondaryWidth = Math.max(0, ...values.map(({secondary}) => ctx.measureText(secondary).width));
+  const labelWidth = width - margin - labelX - Math.max(primaryWidth, secondaryWidth) - 16;
   ctx.font = '16px system-ui';
-  const rows = values.map(item => wrapChartText(ctx, item.label, labelWidth));
+  const rows = values.map(({label}) => {
+    const lines = wrapChartText(ctx, label, labelWidth);
+    return {lines, height: Math.max(40, lines.length * 20)};
+  });
   const headerHeight = titleLines.length ? titleLines.length * 27 + 72 : 0;
   const plotHeight = horizontal ? 0 : 194;
-  const rowHeight = rows.reduce((total, lines) =>
-    total + lines.length * 20 + (horizontal ? 22 : 10), 0);
+  const rowGap = horizontal ? 19 : 8;
+  const rowHeight = rows.reduce((total, row) => total + row.height + rowGap, 0);
   const height = margin * 2 + headerHeight + plotHeight + rowHeight;
 
   canvas.width = width * scale;
@@ -97,23 +103,24 @@ function drawChart(canvas, type, values, heading = []) {
   }
   y += plotHeight;
 
-  values.forEach(({text: value, share}, index) => {
-    const lines = rows[index];
+  values.forEach(({primary, secondary, share}, index) => {
+    const row = rows[index];
     const color = horizontal ? chartColors[0] : palette(index);
     if (!horizontal) {
       ctx.fillStyle = color;
       ctx.fillRect(margin, y + 4, 13, 13);
       if (columns) text(String(index + 1) + '.', margin + 21, y);
     }
-    lines.forEach((line, i) => text(line, labelX, y + i * 20));
-    text(value, width - margin, y, {font: valueFont, color: chartColors[0], align: 'right'});
-    y += lines.length * 20;
+    row.lines.forEach((line, i) => text(line, labelX, y + i * 20));
+    text(primary, width - margin, y, {font: valueFont, color: chartColors[0], align: 'right'});
+    text(secondary, width - margin, y + 20, {font: detailFont, color: '#665768', align: 'right'});
+    y += row.height;
     if (horizontal) {
       ctx.fillStyle = '#e9e0dc';
       ctx.fillRect(margin, y + 2, plotWidth, 8);
       ctx.fillStyle = color;
       ctx.fillRect(margin, y + 2, share * plotWidth, 8);
     }
-    y += horizontal ? 22 : 10;
+    y += rowGap;
   });
 }
