@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnóstico sociocultural y productivo · Arica y Parinacota</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="data.js?v=3"></script>
-<script defer src="charts.js?v=6"></script>
+<script defer src="charts.js?v=7"></script>
 <script defer src="cross-data.js?v=5"></script>
-<script defer src="interpretation.js?v=6"></script>
-<script defer src="app.js?v=6"></script>
+<script defer src="interpretation.js?v=7"></script>
+<script defer src="app.js?v=7"></script>
 </head>
 <body>
 <header class="site-header">
@@ -28,20 +28,29 @@
 </div>
 </header>
 <main class="wrap">
+<nav id="topics" aria-label="Secciones del diagnóstico"></nav>
 <form class="controls">
 <label>Comuna <select id="scope"></select></label>
 <label>Mostrar primero <select id="unit"><option value="count">Respuestas</option><option value="percent">Porcentaje</option></select></label>
 <button id="reset" type="button">Restablecer</button>
 </form>
-<section aria-label="Indicadores principales" id="metrics" class="metrics" aria-live="polite"></section>
-<nav id="topics" aria-label="Temas del cuestionario"></nav>
-<section id="quantitative" aria-labelledby="topic-heading">
-<h2 id="topic-heading"></h2>
-<section id="interpretation" aria-labelledby="interpretation-heading" hidden>
-  <h3 id="interpretation-heading">Interpretación del tema</h3>
-  <div id="interpretation-findings" class="interpretation-grid" aria-live="polite"></div>
+<section id="overview" aria-labelledby="overview-heading" hidden>
+  <h2 id="overview-heading">Resumen general</h2>
+  <div class="overview-layout">
+    <article id="overview-summary" class="overview-summary" aria-live="polite"></article>
+    <div class="overview-evidence">
+      <div id="overview-charts" class="overview-charts" aria-live="polite"></div>
+      <section aria-label="Indicadores principales" id="metrics" class="metrics" aria-live="polite"></section>
+    </div>
+  </div>
 </section>
-<div id="charts" class="charts" aria-live="polite"></div>
+<section id="quantitative" aria-labelledby="topic-heading" hidden>
+  <h2 id="topic-heading"></h2>
+  <div id="topic-story" class="topic-story" aria-live="polite"></div>
+  <section id="topic-details" aria-labelledby="topic-details-heading" hidden>
+    <h3 id="topic-details-heading">Otros resultados</h3>
+    <div id="charts" class="charts" aria-live="polite"></div>
+  </section>
 </section>
 <section id="cross" aria-labelledby="cross-heading" hidden>
 <h2 id="cross-heading">Cruces de variables</h2>

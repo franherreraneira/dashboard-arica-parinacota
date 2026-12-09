@@ -24,6 +24,7 @@ function drawChart(canvas, type, values, heading = []) {
   const ctx = canvas.getContext('2d');
   const horizontal = type === 'bars';
   const columns = type === 'columns';
+  const pie = type === 'pie';
   const palette = index => chartColors[index % chartColors.length];
   const labelX = margin + (horizontal ? 0 : columns ? 48 : 23);
   const valueFont = 'bold 17px system-ui';
@@ -43,7 +44,7 @@ function drawChart(canvas, type, values, heading = []) {
     return {lines, height: Math.max(40, lines.length * 20)};
   });
   const headerHeight = titleLines.length ? titleLines.length * 27 + 72 : 0;
-  const plotHeight = horizontal ? 0 : 194;
+  const plotHeight = horizontal ? 0 : pie ? 272 : 194;
   const rowGap = horizontal ? 19 : 8;
   const rowHeight = rows.reduce((total, row) => total + row.height + rowGap, 0);
   const height = margin * 2 + headerHeight + plotHeight + rowHeight;
@@ -88,6 +89,66 @@ function drawChart(canvas, type, values, heading = []) {
       ctx.fillRect(x - barWidth / 2, baseline - share * 142, barWidth, share * 142);
       text(String(index + 1), x, baseline + 9, {align: 'center'});
     });
+  } else if (pie) {
+    const centerX = width / 2;
+    const centerY = y + 126;
+    const radius = 116;
+    const labelFont = 'bold 20px system-ui';
+    const categoryFont = 'bold 15px system-ui';
+    const categoryOffset = radius + 24;
+    ctx.font = categoryFont;
+    const showLeaders = values.length > 1 && values.length <= 6 &&
+      values.every(({label}) => ctx.measureText(label).width <= centerX - categoryOffset - margin);
+    const leaders = [];
+    let start = -Math.PI / 2;
+    values.forEach(({label, share, ratio}, index) => {
+      const angle = share * Math.PI * 2;
+      const end = start + angle;
+      ctx.beginPath();
+      if (share < 1) ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, start, end);
+      ctx.closePath();
+      ctx.fillStyle = palette(index);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const middle = start + angle / 2;
+      // Fit the rectangle containing the label inside the slice and clear of the edge.
+      const sliceWidth = Math.sin(Math.min(angle / 2, Math.PI / 2));
+      const distance = share === 1 ? 0 : Math.min(radius * 0.77, radius / (1 + sliceWidth));
+      const clearance = share === 1 ? radius : Math.min(distance * sliceWidth, radius - distance);
+      ctx.font = labelFont;
+      const labelRadius = Math.hypot(ctx.measureText(ratio).width / 2 + 3, 13);
+      if (ratio && labelRadius <= clearance) {
+        text(ratio, centerX + Math.cos(middle) * distance,
+          centerY + Math.sin(middle) * distance - 12,
+          {font: labelFont, color: '#ffffff', align: 'center'});
+      }
+      if (showLeaders) {
+        leaders.push({label, x: Math.cos(middle), y: Math.sin(middle), color: palette(index)});
+      }
+      start = end;
+    });
+    for (const side of [-1, 1]) {
+      const sideLabels = leaders.filter(({x}) => Math.sign(x) === side).sort((a, b) => a.y - b.y);
+      let previous = centerY - radius - 22;
+      sideLabels.forEach(({label, x, y: dy, color}, index) => {
+        const limit = centerY + radius - 20 * (sideLabels.length - 1 - index);
+        const labelY = Math.min(limit, Math.max(previous + 20, centerY + dy * (radius + 7)));
+        const labelX = centerX + side * categoryOffset;
+        ctx.beginPath();
+        ctx.moveTo(centerX + x * radius, centerY + dy * radius);
+        ctx.lineTo(centerX + side * (radius + 10), labelY);
+        ctx.lineTo(labelX - side * 4, labelY);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        text(label, labelX, labelY - 9, {font: categoryFont, align: side > 0 ? 'left' : 'right'});
+        previous = labelY;
+      });
+    }
   } else if (!horizontal) {
     const center = width / 2;
     let start = -Math.PI / 2;

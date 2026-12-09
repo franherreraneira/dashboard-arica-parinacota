@@ -4,12 +4,15 @@ const metrics = document.querySelector('#metrics');
 const charts = document.querySelector('#charts');
 const topics = document.querySelector('#topics');
 const topicHeading = document.querySelector('#topic-heading');
-const interpretationSection = document.querySelector('#interpretation');
-const interpretationFindings = document.querySelector('#interpretation-findings');
+const topicStory = document.querySelector('#topic-story');
+const topicDetails = document.querySelector('#topic-details');
+const overviewCharts = document.querySelector('#overview-charts');
+const overviewSummary = document.querySelector('#overview-summary');
 const percent = new Intl.NumberFormat('es-CL', {style: 'percent', maximumFractionDigits: 1});
+const overviewTab = 'Resumen general';
 const qualitativeTab = 'Respuestas abiertas';
 const crossTab = 'Cruces de variables';
-const names = [...Object.keys(survey.Regional.topics), qualitativeTab, crossTab];
+const names = [overviewTab, ...Object.keys(survey.Regional.topics), qualitativeTab, crossTab];
 const crossSegment = document.querySelector('#cross-segment');
 const crossIndicator = document.querySelector('#cross-indicator');
 const crossResult = document.querySelector('#cross-result');
@@ -38,44 +41,78 @@ for (const name of names) {
 }
 
 function render() {
+  const isOverview = activeTopic === overviewTab;
   const isQualitative = activeTopic === qualitativeTab;
   const isCross = activeTopic === crossTab;
-  const isQuantitative = !isQualitative && !isCross;
+  const isQuantitative = !isOverview && !isQualitative && !isCross;
+  document.querySelector('#overview').hidden = !isOverview;
   document.querySelector('#qualitative').hidden = !isQualitative;
   document.querySelector('#cross').hidden = !isCross;
   document.querySelector('#quantitative').hidden = !isQuantitative;
-  document.querySelector('.controls').hidden = !isQuantitative;
-  metrics.hidden = !isQuantitative;
+  document.querySelector('.controls').hidden = !(isOverview || isQuantitative);
   for (const button of topics.children) {
     button.setAttribute('aria-pressed', String(button.textContent === activeTopic));
   }
-  if (!isQuantitative) return;
+  if (isOverview) renderOverview();
+  if (isQuantitative) renderTopic();
+}
+
+function renderOverview() {
   const {total, topics: questions, summary} = survey[scope.value];
   const mainMetrics = [
     ['Formularios', total, 'En el territorio seleccionado'],
     ...(summary ? [
-    ['Reportaron escasez hídrica', ...metricValue(summary[0], total)],
-    ['Han postulado a fondos públicos', ...metricValue(summary[1], total)],
-    ['Alojarían un sistema demostrativo', ...metricValue(summary[2], total)],
+      ['Reportaron escasez hídrica', ...metricValue(summary[0], total)],
+      ['Han postulado a fondos públicos', ...metricValue(summary[1], total)],
+      ['Alojarían un sistema demostrativo', ...metricValue(summary[2], total)],
     ] : []),
   ];
   metrics.replaceChildren(...mainMetrics.map(([label, value, detail]) => {
     const card = element('article', '', 'metric');
-    card.append(element('h2', label), element('strong', value), element('p', detail));
+    card.append(element('h3', label), element('strong', value), element('p', detail));
     return card;
   }));
-  topicHeading.textContent = activeTopic;
-  const findings = topicInterpretation[scope.value]?.[activeTopic] ?? [];
-  interpretationSection.hidden = !findings.length;
-  interpretationFindings.replaceChildren(...findings.map(({title, text}) => {
-    const card = element('article', '', 'interpretation-card');
-    card.append(element('h4', title), element('p', text));
-    return card;
+  if (!questions) {
+    overviewCharts.replaceChildren();
+    overviewSummary.replaceChildren(element('h3', 'Alcance de las respuestas'),
+      element('p', 'El desglose se muestra a partir de cinco formularios por comuna.'));
+    return;
+  }
+  const byTitle = new Map(Object.values(questions).flat().map(question => [question.title, question]));
+  overviewCharts.replaceChildren(...overviewLayout.map(({title, type}) => renderChart(byTitle.get(title), type)));
+  overviewSummary.replaceChildren(...overviewInterpretation[scope.value].map(({title, text}) => {
+    const section = element('section', '', 'overview-reading');
+    section.append(element('h3', title), element('p', text));
+    return section;
   }));
-  charts.replaceChildren(...(questions
-    ? questions[activeTopic].map(renderChart)
-    : [element('p', 'El desglose se muestra a partir de cinco formularios por comuna.')]));
+}
 
+function renderTopic() {
+  const questions = survey[scope.value].topics?.[activeTopic];
+  topicHeading.textContent = activeTopic;
+  topicDetails.hidden = true;
+  if (!questions) {
+    topicStory.replaceChildren(element('p', 'El desglose se muestra a partir de cinco formularios por comuna.'));
+    charts.replaceChildren();
+    return;
+  }
+  const byTitle = new Map(questions.map(question => [question.title, question]));
+  const findings = topicInterpretation[scope.value][activeTopic];
+  const pairs = topicLayouts[activeTopic].map(({title, type, finding}, index) => {
+    const pair = element('div', '', 'topic-pair');
+    const reading = element('article', '', 'interpretation-card');
+    reading.append(element('h3', findings[finding].title), element('p', findings[finding].text));
+    const chart = renderChart(byTitle.get(title), type);
+    pair.append(...(index === 0 ? [reading, chart] : [chart, reading]));
+    return pair;
+  });
+  const idea = element('aside', '', 'topic-highlight');
+  idea.append(element('h3', 'Idea destacada'), element('p', topicHighlights[scope.value][activeTopic]));
+  topicStory.replaceChildren(pairs[0], idea, pairs[1]);
+  const pairedTitles = new Set(topicLayouts[activeTopic].map(({title}) => title));
+  const remaining = questions.filter(question => !pairedTitles.has(question.title));
+  topicDetails.hidden = !remaining.length;
+  charts.replaceChildren(...remaining.map(question => renderChart(question)));
 }
 
 function formatPercent(share) {
@@ -86,7 +123,7 @@ function metricValue(count, base) {
   return [formatPercent(count / base), count + ' de ' + base + ' formularios'];
 }
 
-function renderChart(question) {
+function renderChart(question, initialType = 'bars') {
   const card = element('article', '', 'chart');
   const note = 'Base: ' + question.base + ' de ' + survey[scope.value].total +
     ' formularios' + (question.multi ? ' · Selección múltiple' : '');
@@ -104,8 +141,11 @@ function renderChart(question) {
   type.setAttribute('aria-label', 'Tipo de gráfico: ' + question.title);
   type.add(new Option('Barras', 'bars'));
   type.add(new Option('Columnas', 'columns'));
-  if (!question.multi) type.add(new Option('Anillo', 'donut'));
-  type.value = chartTypes.get(question.title) ?? 'bars';
+  if (!question.multi) {
+    type.add(new Option('Circular', 'pie'));
+    type.add(new Option('Anillo', 'donut'));
+  }
+  type.value = chartTypes.get(question.title) ?? initialType;
   const download = element('button', 'Descargar PNG');
   download.type = 'button';
   download.setAttribute('aria-label', 'Descargar PNG: ' + question.title);
@@ -123,6 +163,7 @@ function renderChart(question) {
     return {
       label,
       share,
+      ratio,
       primary: percentageFirst ? ratio : responses,
       secondary: percentageFirst ? responses : ratio,
     };
