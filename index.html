@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnóstico sociocultural y productivo · Arica y Parinacota</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="data.js"></script>
-<script defer src="charts.js"></script>
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="data.js?v=3"></script>
+<script defer src="charts.js?v=3"></script>
+<script defer src="app.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -23,14 +23,46 @@
 </form>
 <section aria-label="Indicadores principales" id="metrics" class="metrics" aria-live="polite"></section>
 <nav id="topics" aria-label="Temas del cuestionario"></nav>
-<section aria-labelledby="topic-heading">
+<section id="quantitative" aria-labelledby="topic-heading">
 <h2 id="topic-heading"></h2>
 <div id="charts" class="charts" aria-live="polite"></div>
+</section>
+<section id="qualitative" aria-labelledby="qualitative-heading" hidden>
+<h2 id="qualitative-heading">Respuestas abiertas</h2>
+<p class="qualitative-intro">Síntesis regional de los comentarios del cuestionario.</p>
+<div class="charts">
+<article class="chart finding">
+<h3>El agua limita cuánto se puede producir</h3>
+<p class="note">16 respuestas sobre el impacto de la escasez hídrica</p>
+<p>Los comentarios describen menor volumen de cosecha, productos de menor calibre, estrés de las plantas y superficies que quedan sin cultivar. También aparecen respuestas locales como los turnos comunitarios de riego.</p>
+</article>
+<article class="chart finding">
+<h3>Hay productos locales con potencial para agregar valor</h3>
+<p class="note">42 formularios con respuesta sobre productos o servicios</p>
+<p>Junto con las hortalizas, aparecen hierbas altoandinas, frutas, textiles de alpaca y servicios especializados. Ya se elaboran infusiones y alimentos deshidratados. El secado también se propone para conservar excedentes o aprovechar productos de menor calibre.</p>
+</article>
+<article class="chart finding">
+<h3>Vender y ampliar la oferta depende de superar varias barreras</h3>
+<p class="note">37 formularios con respuesta sobre el principal obstáculo</p>
+<p>Los comentarios señalan la distancia a los mercados, el costo de llegar a clientes y los trámites sanitarios. También aparecen la falta de equipos, los insumos caros y el suministro eléctrico inestable como dificultades para diversificar o sostener la producción.</p>
+</article>
+<article class="chart finding">
+<h3>El interés tecnológico está ligado a usos concretos</h3>
+<p class="note">39 respuestas sobre los motivos de elección</p>
+<p>El reúso de aguas grises y la aeroponía se vinculan con el ahorro de agua. El Wi-Fi solar se plantea para sostener la comunicación, las ventas y la coordinación de entregas. El deshidratado se asocia a conservar alimentos y generar productos con mayor valor.</p>
+</article>
+<article class="chart finding">
+<h3>Las prioridades tecnológicas son diversas</h3>
+<p class="note">40 formularios con respuesta sobre la prioridad y 39 sobre intereses futuros</p>
+<p>Entre las prioridades aparecen la agrivoltaica, la aeroponía, el reúso de agua, el Wi-Fi solar y el deshidratado. A futuro también se mencionan el riego por goteo automatizado, los sistemas fotovoltaicos con baterías y la hidroponía.</p>
+</article>
+</div>
+<p class="note qualitative-method">Los temas se agruparon manualmente a partir de los comentarios. Las cifras indican cuántos formularios contestaron cada pregunta. La síntesis omite nombres, contactos y referencias a terceros.</p>
 </section>
 <details><summary>Fuente y metodología</summary>
 <p>Fuente: cuestionario diagnóstico sociocultural-productivo de Arica y Parinacota, archivo del 9 de diciembre de 2026. Cada respuesta corresponde a un formulario con consentimiento.</p>
 <p>Los porcentajes usan como base los formularios con respuesta válida a cada pregunta. En preguntas de selección múltiple, cada persona puede contar una vez por opción y los porcentajes pueden sumar más de 100 %. Se conservaron las selecciones registradas incluso cuando superaron el máximo indicado en el cuestionario.</p>
-<p>Las edades se agruparon en rangos, se unificaron variantes de etiquetas y las opciones personalizadas de preguntas múltiples se agruparon como «Otra opción». El panel contiene resultados agregados. Las comunas con menos de cinco formularios muestran solo el total. Los datos describen a quienes respondieron el cuestionario.</p>
+<p>Las edades se agruparon en rangos, se unificaron variantes de etiquetas y las opciones personalizadas de preguntas múltiples se agruparon como «Otra opción». El panel contiene resultados agregados y una síntesis regional de las respuestas abiertas. Las comunas con menos de cinco formularios muestran solo el total. Los datos describen a quienes respondieron el cuestionario.</p>
 </details>
 </main>
 </body>

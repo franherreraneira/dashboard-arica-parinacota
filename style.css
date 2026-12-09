@@ -29,3 +29,13 @@ summary{font-weight:650;color:var(--ink)}
 .chart-controls button{color:var(--accent);font-weight:650}
 .chart-canvas{display:block;width:100%;height:auto;margin-top:8px}
 .screen-reader{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+.chart-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px}
+.chart-header h3{overflow-wrap:anywhere}
+.chart-header .chart-controls{display:grid;justify-items:end;gap:5px;margin:0}
+.chart-controls select,.chart-controls button{padding:6px 8px}
+.chart-controls select{max-width:148px}
+.finding>p:last-child{margin:10px 0 0;line-height:1.52}
+.qualitative-intro{color:var(--muted);margin:0 0 14px}
+.qualitative-method{margin-top:14px}
+@media(max-width:390px){.chart-header{gap:8px}.chart-controls select{max-width:118px}}

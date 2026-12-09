@@ -5,7 +5,8 @@ const charts = document.querySelector('#charts');
 const topics = document.querySelector('#topics');
 const topicHeading = document.querySelector('#topic-heading');
 const percent = new Intl.NumberFormat('es-CL', {style: 'percent', maximumFractionDigits: 1});
-const names = Object.keys(survey.Regional.topics);
+const qualitativeTab = 'Respuestas abiertas';
+const names = [...Object.keys(survey.Regional.topics), qualitativeTab];
 const chartTypes = new Map();
 let activeTopic = names[0];
 
@@ -31,6 +32,15 @@ for (const name of names) {
 }
 
 function render() {
+  const isQualitative = activeTopic === qualitativeTab;
+  document.querySelector('#qualitative').hidden = !isQualitative;
+  document.querySelector('#quantitative').hidden = isQualitative;
+  document.querySelector('.controls').hidden = isQualitative;
+  metrics.hidden = isQualitative;
+  for (const button of topics.children) {
+    button.setAttribute('aria-pressed', String(button.textContent === activeTopic));
+  }
+  if (isQualitative) return;
   const {total, topics: questions, summary} = survey[scope.value];
   const mainMetrics = [
     ['Formularios', total, 'En el territorio seleccionado'],
@@ -45,9 +55,6 @@ function render() {
     card.append(element('h2', label), element('strong', value), element('p', detail));
     return card;
   }));
-  for (const button of topics.children) {
-    button.setAttribute('aria-pressed', String(button.textContent === activeTopic));
-  }
   topicHeading.textContent = activeTopic;
   charts.replaceChildren(...(questions
     ? questions[activeTopic].map(renderChart)
@@ -63,7 +70,11 @@ function renderChart(question) {
   const card = element('article', '', 'chart');
   const note = 'Base: ' + question.base + ' de ' + survey[scope.value].total +
     ' formularios' + (question.multi ? ' · Selección múltiple' : '');
-  card.append(element('h3', question.title), element('p', note, 'note'));
+  const header = element('div', '', 'chart-header');
+  const title = element('div', '');
+  title.append(element('h3', question.title), element('p', note, 'note'));
+  header.append(title);
+  card.append(header);
   if (!question.base) {
     card.append(element('p', 'Sin respuestas para esta comuna.'));
     return card;
@@ -81,6 +92,7 @@ function renderChart(question) {
   const status = element('p', '', 'note');
   status.setAttribute('role', 'status');
   controls.append(type, download);
+  header.append(controls);
   const canvas = element('canvas', '', 'chart-canvas');
   canvas.setAttribute('aria-hidden', 'true');
   const values = question.values.map(([label, count]) => ({
@@ -119,7 +131,7 @@ function renderChart(question) {
       status.textContent = '';
     }, 'image/png');
   });
-  card.append(controls, status, canvas, list);
+  card.append(status, canvas, list);
   redraw();
   return card;
 }
