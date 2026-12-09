@@ -6,6 +6,7 @@ const topics = document.querySelector('#topics');
 const topicHeading = document.querySelector('#topic-heading');
 const percent = new Intl.NumberFormat('es-CL', {style: 'percent', maximumFractionDigits: 1});
 const names = Object.keys(survey.Regional.topics);
+const chartTypes = new Map();
 let activeTopic = names[0];
 
 function element(tag, value, className) {
@@ -67,23 +68,59 @@ function renderChart(question) {
     card.append(element('p', 'Sin respuestas para esta comuna.'));
     return card;
   }
-  const list = element('ul', '', 'bars');
-  for (const [label, count] of question.values) {
-    const share = count / question.base;
-    const row = element('li', '');
-    const caption = element('div', '', 'caption');
-    const value = unit.value === 'percent' ? percent.format(share) : count;
-    caption.append(element('span', label), element('strong', value));
-    const track = element('div', '', 'track');
-    track.setAttribute('aria-hidden', 'true');
-    const fill = element('div', '', 'fill');
-    fill.style.width = (share * 100) + '%';
-    track.append(fill);
-    row.append(caption, track);
-    row.title = count + ' de ' + question.base + ' · ' + percent.format(share);
-    list.append(row);
-  }
-  card.append(list);
+  const controls = element('div', '', 'chart-controls');
+  const type = element('select', '');
+  type.setAttribute('aria-label', 'Tipo de gráfico: ' + question.title);
+  type.add(new Option('Barras horizontales', 'bars'));
+  type.add(new Option('Columnas', 'columns'));
+  if (!question.multi) type.add(new Option('Anillo', 'donut'));
+  type.value = chartTypes.get(question.title) ?? 'bars';
+  const download = element('button', 'Descargar PNG');
+  download.type = 'button';
+  download.setAttribute('aria-label', 'Descargar PNG: ' + question.title);
+  const status = element('p', '', 'note');
+  status.setAttribute('role', 'status');
+  controls.append(type, download);
+  const canvas = element('canvas', '', 'chart-canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  const values = question.values.map(([label, count]) => ({
+    label,
+    share: count / question.base,
+    text: unit.value === 'percent' ? percent.format(count / question.base) : String(count),
+  }));
+  const list = element('ul', '', 'screen-reader');
+  for (const {label, text} of values) list.append(element('li', label + ': ' + text));
+  const territory = scope.value === 'Regional' ? 'Todas las comunas' : scope.value;
+  const context = territory + ' · ' + (unit.value === 'percent' ? 'Porcentaje' : 'Respuestas');
+  const redraw = () => drawChart(canvas, type.value, values);
+  type.addEventListener('change', () => {
+    chartTypes.set(question.title, type.value);
+    redraw();
+  });
+  download.addEventListener('click', () => {
+    const exportCanvas = document.createElement('canvas');
+    const filename = [question.title, territory, type.value].join('-')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-') + '.png';
+    drawChart(exportCanvas, type.value, values, [question.title, context, note]);
+    exportCanvas.toBlob(blob => {
+      if (!blob) {
+        status.textContent = 'No se pudo generar el PNG. Intenta nuevamente.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      status.textContent = '';
+    }, 'image/png');
+  });
+  card.append(controls, status, canvas, list);
+  redraw();
   return card;
 }
 
@@ -93,6 +130,7 @@ document.querySelector('#reset').addEventListener('click', () => {
   scope.value = 'Regional';
   unit.value = 'count';
   activeTopic = names[0];
+  chartTypes.clear();
   render();
 });
 render();

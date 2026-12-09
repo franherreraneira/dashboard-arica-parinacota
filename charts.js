@@ -1,0 +1,113 @@
+const chartColors = ['#176c61', '#ab542c', '#315d85', '#79518d', '#657020', '#9c405b',
+  '#397280', '#775937', '#3e704a', '#585893', '#8b5529', '#4d6c75'];
+
+function wrapChartText(ctx, text, width) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const next = line ? line + ' ' + word : word;
+    if (line && ctx.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawChart(canvas, type, values, heading = []) {
+  const width = 520;
+  const margin = 14;
+  const scale = 3;
+  const ctx = canvas.getContext('2d');
+  const horizontal = type === 'bars';
+  const columns = type === 'columns';
+  const palette = index => chartColors[index % chartColors.length];
+
+  const title = heading.length ? heading[0] : '';
+  ctx.font = 'bold 22px system-ui';
+  const titleLines = title ? wrapChartText(ctx, title, width - margin * 2) : [];
+  ctx.font = '16px system-ui';
+  const rows = values.map(item => wrapChartText(ctx, item.label, width - 150));
+  const headerHeight = titleLines.length ? titleLines.length * 27 + 72 : 0;
+  const plotHeight = horizontal ? 0 : 194;
+  const rowHeight = rows.reduce((total, lines) =>
+    total + lines.length * 20 + (horizontal ? 22 : 10), 0);
+  const height = margin * 2 + headerHeight + plotHeight + rowHeight;
+
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.textBaseline = 'top';
+
+  function text(label, x, y, {font = '16px system-ui', color = '#222f2e', align = 'left'} = {}) {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(label, x, y);
+  }
+
+  let y = margin;
+  for (const line of titleLines) {
+    text(line, margin, y, {font: 'bold 22px system-ui'});
+    y += 27;
+  }
+  if (titleLines.length) {
+    text(heading[1], margin, y + 5, {color: '#54635f'});
+    text(heading[2], margin, y + 28, {color: '#54635f'});
+    y += 72;
+  }
+
+  const plotWidth = width - margin * 2;
+  if (columns) {
+    const baseline = y + 150;
+    const slot = plotWidth / values.length;
+    ctx.fillStyle = '#a6b1a9';
+    ctx.fillRect(margin, baseline, plotWidth, 1);
+    values.forEach(({share}, index) => {
+      const x = margin + slot * (index + 0.5);
+      const barWidth = Math.min(slot * 0.66, 52);
+      ctx.fillStyle = palette(index);
+      ctx.fillRect(x - barWidth / 2, baseline - share * 142, barWidth, share * 142);
+      text(String(index + 1), x, baseline + 9, {align: 'center'});
+    });
+  } else if (!horizontal) {
+    const center = width / 2;
+    let start = -Math.PI / 2;
+    values.forEach(({share}, index) => {
+      const end = start + share * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(center, y + 83, 65, start, end);
+      ctx.strokeStyle = palette(index);
+      ctx.lineWidth = 34;
+      ctx.stroke();
+      start = end;
+    });
+  }
+  y += plotHeight;
+
+  values.forEach(({text: value, share}, index) => {
+    const lines = rows[index];
+    const color = horizontal ? chartColors[0] : palette(index);
+    if (!horizontal) {
+      ctx.fillStyle = color;
+      ctx.fillRect(margin, y + 4, 13, 13);
+      if (columns) text(String(index + 1) + '.', margin + 21, y);
+    }
+    const labelX = margin + (horizontal ? 0 : columns ? 48 : 23);
+    lines.forEach((line, i) => text(line, labelX, y + i * 20));
+    text(value, width - margin, y, {font: 'bold 16px system-ui', align: 'right'});
+    y += lines.length * 20;
+    if (horizontal) {
+      ctx.fillStyle = '#ebefe8';
+      ctx.fillRect(margin, y + 2, plotWidth, 8);
+      ctx.fillStyle = color;
+      ctx.fillRect(margin, y + 2, share * plotWidth, 8);
+    }
+    y += horizontal ? 22 : 10;
+  });
+}
