@@ -488,7 +488,8 @@ function renderCross() {
   }
   crossResult.replaceChildren(heading, element('p', indicator.detail, 'note'), list);
   const key = 'cross/' + crossSegment.value + '/' + indicator.id;
-  const analysis = readingBlock(key, {title: '', text: ''}, 'interpretation-card', indicator.label);
+  const defaults = crossInterpretation[crossSegment.value]?.[indicator.id] ?? {title: '', text: ''};
+  const analysis = readingBlock(key, defaults, 'interpretation-card', indicator.label);
   if (analysis) crossResult.append(analysis);
 }
 
@@ -511,7 +512,7 @@ scope.addEventListener('change', render);
 unit.addEventListener('change', render);
 document.querySelector('#reset').addEventListener('click', () => {
   scope.value = 'Regional';
-  unit.value = 'count';
+  unit.value = 'percent';
   activeTopic = names[0];
   chartTypes.clear();
   render();

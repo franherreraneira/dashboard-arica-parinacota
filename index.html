@@ -9,9 +9,9 @@
 <script defer src="data.js?v=3"></script>
 <script defer src="charts.js?v=7"></script>
 <script defer src="cross-data.js?v=5"></script>
-<script defer src="interpretation.js?v=7"></script>
+<script defer src="interpretation.js?v=10"></script>
 <script defer src="editor-state.js?v=8"></script>
-<script defer src="app.js?v=9"></script>
+<script defer src="app.js?v=10"></script>
 </head>
 <body>
 <header class="site-header">
@@ -42,7 +42,7 @@
 <nav id="topics" aria-label="Secciones del diagnóstico"></nav>
 <form class="controls">
 <label>Comuna <select id="scope"></select></label>
-<label>Mostrar primero <select id="unit"><option value="count">Respuestas</option><option value="percent">Porcentaje</option></select></label>
+<label>Mostrar primero <select id="unit"><option value="percent">Porcentaje</option><option value="count">Respuestas</option></select></label>
 <button id="reset" type="button">Restablecer</button>
 </form>
 <section id="overview" aria-labelledby="overview-heading" hidden>
@@ -65,57 +65,58 @@
 </section>
 <section id="cross" aria-labelledby="cross-heading" hidden>
 <h2 id="cross-heading">Cruces de variables</h2>
-<p class="qualitative-intro">Compara cómo varía un indicador entre grupos de la encuesta regional.</p>
+<p class="qualitative-intro">Compara la proporción de respuestas afirmativas entre grupos de la muestra regional.</p>
 <div class="chart cross-panel">
   <div class="cross-controls">
     <label>Agrupar por <select id="cross-segment"></select></label>
     <label>Indicador <select id="cross-indicator"></select></label>
   </div>
   <div id="cross-result" aria-live="polite"></div>
-  <p class="note cross-method">Cada porcentaje se calcula sobre los formularios del grupo que respondieron ambas preguntas. Se ofrecen cruces con al menos cinco respuestas afirmativas y cinco restantes en cada grupo.</p>
+  <p class="note cross-method">La base de cada grupo incluye los formularios con respuesta a ambas preguntas. Se muestran cruces con al menos cinco respuestas afirmativas y cinco restantes en cada grupo.</p>
 </div>
 </section>
 <section id="qualitative" aria-labelledby="qualitative-heading" hidden>
 <h2 id="qualitative-heading">Respuestas abiertas</h2>
-<p class="qualitative-intro">Síntesis regional de los comentarios del cuestionario.</p>
+<p class="qualitative-intro">Los comentarios regionales describen cómo se viven las barreras productivas y por qué interesan ciertas tecnologías.</p>
 <div class="charts">
 <article class="chart finding" data-analysis-id="escasez">
 <div class="question-context"><p>Pregunta del cuestionario</p><p>3.6 ¿Cómo ha afectado la escasez de agua a su actividad productiva?</p></div>
-<h3>El agua limita cuánto se puede producir</h3>
+<h3>La escasez afecta el rendimiento y la superficie cultivada</h3>
 <p class="note">16 respuestas sobre el impacto de la escasez hídrica</p>
-<p>Los comentarios describen menor volumen de cosecha, productos de menor calibre, estrés de las plantas y superficies que quedan sin cultivar. También aparecen respuestas locales como los turnos comunitarios de riego.</p>
+<p>Los comentarios describen cosechas más pequeñas, menor calibre y estrés de las plantas. También mencionan predios donde se deja parte de la superficie sin cultivar y turnos comunitarios de riego. Para dimensionar una solución hídrica interesa conocer la fuente, la continuidad del suministro y cómo se organiza su acceso.</p>
 </article>
 <article class="chart finding" data-analysis-id="productos">
 <div class="question-context"><p>Pregunta del cuestionario</p><p>2.1 ¿Qué productos o servicios genera actualmente?</p></div>
-<h3>Hay productos locales con potencial para agregar valor</h3>
+<h3>El secado puede dar valor a excedentes y productos de menor calibre</h3>
 <p class="note">42 formularios con respuesta sobre productos o servicios</p>
-<p>Junto con las hortalizas, aparecen hierbas altoandinas, frutas, textiles de alpaca y servicios especializados. Ya se elaboran infusiones y alimentos deshidratados. El secado también se propone para conservar excedentes o aprovechar productos de menor calibre.</p>
+<p>Los formularios mencionan hortalizas, frutas y hierbas altoandinas, junto con textiles de alpaca y servicios especializados. Las infusiones y los alimentos deshidratados son ejemplos de transformación que ya se realiza. En los comentarios también se propone el secado para aprovechar excedentes o productos de menor calibre.</p>
 </article>
 <article class="chart finding" data-analysis-id="obstaculos">
 <div class="question-context"><p>Pregunta del cuestionario</p><p>2.3 De los temas mencionados ¿Cuál cree que afecta mayormente a su negocio y por qué?</p></div>
-<h3>Vender y ampliar la oferta depende de superar varias barreras</h3>
-<p class="note">37 formularios con respuesta sobre el principal obstáculo</p>
-<p>Los comentarios señalan la distancia a los mercados, el costo de llegar a clientes y los trámites sanitarios. También aparecen la falta de equipos, los insumos caros y el suministro eléctrico inestable como dificultades para diversificar o sostener la producción.</p>
+<h3>Las barreras abarcan desde producir hasta llegar al mercado</h3>
+<p class="note">36 respuestas sustantivas sobre el principal obstáculo</p>
+<p>Los comentarios ubican la falta de equipos, los insumos caros y los problemas de suministro eléctrico en la etapa de producción. Al hablar de venta, aparecen la distancia a los mercados, el costo de llegar a clientes y los trámites sanitarios. El momento en que aparece cada barrera ayuda a precisar qué problema podría abordar un demostrador.</p>
 </article>
 <article class="chart finding" data-analysis-id="eleccion">
 <div class="question-context"><p>Pregunta del cuestionario</p><p>6.2 ¿Por qué eligió esas tecnologías? Describa brevemente</p></div>
-<h3>El interés tecnológico está ligado a usos concretos</h3>
+<h3>Las preferencias tecnológicas responden a tareas del trabajo cotidiano</h3>
 <p class="note">39 respuestas sobre los motivos de elección</p>
-<p>El reúso de aguas grises y la aeroponía se vinculan con el ahorro de agua. El Wi-Fi solar se plantea para sostener la comunicación, las ventas y la coordinación de entregas. El deshidratado se asocia a conservar alimentos y generar productos con mayor valor.</p>
+<p>Quienes eligieron reúso o aeroponía explicaron su interés en ahorrar agua. El Wi-Fi solar se propuso para mantener la comunicación con clientes y coordinar entregas, y el deshidratado para conservar y transformar alimentos. Esos usos declarados dan criterios concretos para conversar sobre el diseño de cada piloto.</p>
 </article>
 <article class="chart finding" data-analysis-id="prioridades">
 <div class="question-context"><p>Preguntas del cuestionario</p><p>6.3 De las 3 que seleccionó, ¿Cuál considera más urgente o prioritaria para su PYME, cooperativa u organización productiva?</p><p>6.4 En el futuro, existe otra tecnología de interés que le gustaría probar para mejorar la productividad de su PYME, cooperativa u organización productiva?</p></div>
-<h3>Las prioridades tecnológicas son diversas</h3>
+<h3>Las prioridades inmediatas conviven con ideas de desarrollo futuro</h3>
 <p class="note">40 formularios con respuesta sobre la prioridad y 39 sobre intereses futuros</p>
-<p>Entre las prioridades aparecen la agrivoltaica, la aeroponía, el reúso de agua, el Wi-Fi solar y el deshidratado. A futuro también se mencionan el riego por goteo automatizado, los sistemas fotovoltaicos con baterías y la hidroponía.</p>
+<p>Entre las prioridades inmediatas aparecen opciones para mejorar el uso de agua y suelo, sostener la conexión y conservar alimentos, como la agrivoltaica, la aeroponía, el reúso, el Wi-Fi solar y el deshidratado. Las ideas para una fase posterior incluyen automatizar el riego, incorporar baterías y explorar la hidroponía.</p>
 </article>
 </div>
-<p class="note qualitative-method">Los temas se agruparon manualmente a partir de los comentarios. Las cifras indican cuántos formularios contestaron cada pregunta. La síntesis omite nombres, contactos y referencias a terceros.</p>
+<p class="note qualitative-method">Los temas se agruparon manualmente a partir de los comentarios. Las cifras son las bases de las preguntas abiertas. Los temas describen experiencias y motivaciones, sin estimar qué proporción de participantes comparte cada una. La síntesis omite datos de identificación.</p>
 </section>
 <details><summary>Fuente y metodología</summary>
-<p>Fuente: cuestionario diagnóstico sociocultural-productivo de Arica y Parinacota, archivo del 9 de diciembre de 2026. Cada respuesta corresponde a un formulario con consentimiento.</p>
+<p>El cuestionario diagnóstico sociocultural-productivo de Arica y Parinacota, con corte al 9 de diciembre de 2026, reúne 42 formularios con consentimiento. El 88,1 % corresponde a Arica. Los resultados describen a quienes respondieron y se interpretan como evidencia exploratoria.</p>
 <p>Los porcentajes usan como base los formularios con respuesta válida a cada pregunta. En preguntas de selección múltiple, cada persona puede contar una vez por opción y los porcentajes pueden sumar más de 100 %. Se conservaron las selecciones registradas incluso cuando superaron el máximo indicado en el cuestionario.</p>
-<p>Las edades se agruparon en rangos, se unificaron variantes de etiquetas y las opciones personalizadas de preguntas múltiples se agruparon como «Otra opción». El panel contiene resultados agregados y una síntesis regional de las respuestas abiertas. Las comunas con menos de cinco formularios muestran solo el total. Los datos describen a quienes respondieron el cuestionario.</p>
+<p>Las edades se agruparon en rangos, se unificaron variantes de etiquetas y las opciones personalizadas de preguntas múltiples se agruparon como «Otra opción». El panel contiene resultados agregados y una síntesis regional de las respuestas abiertas. Las comunas con menos de cinco formularios muestran solo el total.</p>
+<p>El avance del diagnóstico territorial de CE Ayllu Solar del 30 de octubre de 2026 caracteriza las brechas de abastecimiento de agua y energía con fuentes secundarias (secciones 2.3 a 2.5). Su lectura orienta qué condiciones conviene verificar antes de priorizar demostradores. Los porcentajes de las fichas y gráficos proceden del cuestionario de diciembre.</p>
 </details>
 </main>
 <dialog id="publish-dialog" aria-labelledby="publish-heading">
